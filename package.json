@@ -4,7 +4,7 @@
   "main": "server.js",
   "type": "module",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.24.0"
   },
   "scripts": {
     "start": "node --dns-result-order=ipv4first server.js",
