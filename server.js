@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { serve } from '@hono/node-server';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { streamSSE } from 'hono/streaming';
-import jwt from 'jsonwebtoken';
+import { sign, verify } from 'hono/jwt';
 import bcrypt from 'bcrypt';
 import db from './src/db.js';
 import { startMonitoring } from './src/monitor.js';
@@ -90,16 +90,34 @@ publicApp.get('/api/status', (c) => {
 publicApp.get('/api/stream', (c) => {
     return streamSSE(c, async (stream) => {
         const onUpdate = async () => {
-            try { await stream.writeSSE({ data: 'refresh' }); } catch(e){}
+            if (stream.aborted) return;
+            try { await stream.writeSSE({ data: 'refresh' }); } catch {}
         };
+
         appEvents.on('status_update', onUpdate);
 
-        while (!c.req.raw.signal.aborted) {
-            await stream.sleep(15000);
-            try { await stream.writeSSE({ event: 'ping', data: 'ping' }); } catch(e){}
-        }
+        await new Promise((resolve) => {
+            const pingInterval = setInterval(async () => {
+                if (stream.aborted || c.req.raw.signal.aborted) {
+                    cleanup();
+                    return;
+                }
+                try { await stream.writeSSE({ event: 'ping', data: 'ping' }); } catch {}
+            }, 15000);
 
-        appEvents.off('status_update', onUpdate);
+            const cleanup = () => {
+                clearInterval(pingInterval);
+                appEvents.off('status_update', onUpdate);
+                c.req.raw.signal.removeEventListener('abort', cleanup);
+                resolve();
+            };
+
+            stream.onAbort(cleanup);
+            c.req.raw.signal.addEventListener('abort', cleanup, { once: true });
+            if (stream.aborted || c.req.raw.signal.aborted) {
+                cleanup();
+            }
+        });
     });
 });
 
@@ -118,7 +136,8 @@ adminApp.post('/api/login', async (c) => {
     }
 
     if (isValid) {
-        const token = jwt.sign({ admin: true }, ACTIVE_JWT_SECRET, { expiresIn: '24h' });
+        const now = Math.floor(Date.now() / 1000);
+        const token = await sign({ admin: true, iat: now, exp: now + 60 * 60 * 24 }, ACTIVE_JWT_SECRET, 'HS256');
         return c.json({ token });
     }
     return c.json({ error: 'Invalid password' }, 401);
@@ -131,11 +150,11 @@ adminApp.use('/api/*', async (c, next) => {
     }
     const token = authHeader.split(' ')[1];
     try {
-        jwt.verify(token, ACTIVE_JWT_SECRET);
-        await next();
+        await verify(token, ACTIVE_JWT_SECRET, 'HS256');
     } catch {
         return c.json({ error: 'Unauthorized' }, 401);
     }
+    await next();
 });
 
 adminApp.get('/api/monitors', (c) => {

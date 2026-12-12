@@ -10,7 +10,7 @@ This project was built as a lighter alternative for specific workflows. While a 
 
 ## Features
 
-* **Lightweight:** Built on Node.js 24 Alpine.
+* **Lightweight:** Built on Node.js 26 Alpine.
 * **Secure:** Runs as a non-root user (default UID/GID 1000).
 * **Dual-Port Architecture:** Separates the public status page (Port 3000) from the admin dashboard (Port 3001).
 * **Notifications:** Supports Webhook notifications (Discord, Ntfy, etc.).
