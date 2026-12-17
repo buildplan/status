@@ -1,5 +1,5 @@
 # STAGE 1: Builder
-FROM dhi.io/node:26.14.0-alpine3.24-dev@sha256:51010031c9526a10022806ec5813ff626a81f658fcfba88e554376211df791f0 AS builder
+FROM dhi.io/node:26.15.0-alpine3.24-dev@sha256:f0d811ce1426cf48a31495a9ea7e09fbbe202c4d885cc367af572edd774b9dc6 AS builder
 
 # Install build and runtime tools
 RUN apk add --no-cache python3 make dumb-init tzdata
@@ -14,7 +14,7 @@ RUN npm prune --omit=dev && npm cache clean --force
 RUN mkdir -p /app/data && chown -R 1000:1000 /app/data
 
 # STAGE 2: Runner
-FROM dhi.io/node:26.14.0-alpine3.24@sha256:0602b71a3821bebcf3b4e621a977b970275eaf9f455ae25229ee18c95c33d975
+FROM dhi.io/node:26.15.0-alpine3.24@sha256:ded463c1f3ff7e02c4f74092d4800e3c015958c88bc43f93c7c518a52a9534ab
 
 ENV NODE_ENV=production
 WORKDIR /app
