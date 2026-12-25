@@ -4,16 +4,16 @@
   "main": "server.js",
   "type": "module",
   "engines": {
-    "node": ">=22.24.0"
+    "node": ">=26.0.0"
   },
   "scripts": {
     "start": "node --dns-result-order=ipv4first server.js",
     "dev": "node --dns-result-order=ipv4first --watch server.js"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "bcrypt": "^6.0.0",
     "better-sqlite3": "^13.2.0",
-    "hono": "^5.0.4"
+    "hono": "^5.0.5"
   }
 }
