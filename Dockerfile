@@ -1,5 +1,5 @@
 # STAGE 1: Builder
-FROM dhi.io/node:26.15.1-alpine3.24-dev@sha256:9c87d2b4817268b104c4afe7102c7b45fc2ee743ec3eeff5dae6a20c7210740b AS builder
+FROM dhi.io/node:26.15.1-alpine3.24-dev@sha256:71dd786e9a874d5ef25fd00bc7f14f3ec0fbfff0ebea2110c833bf043e4e317c AS builder
 
 # Install build and runtime tools
 RUN apk add --no-cache python3 make dumb-init tzdata
